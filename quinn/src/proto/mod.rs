@@ -71,7 +71,8 @@ pub use crate::proto::frame::{ApplicationClose, ConnectionClose, Datagram, Frame
 
 mod endpoint;
 pub use crate::proto::endpoint::{
-    AcceptError, ConnectError, ConnectionHandle, DatagramEvent, Endpoint, Incoming, RetryError,
+    AcceptError, Accepted, Accepting, ConnectError, ConnectionHandle, DatagramEvent, Endpoint,
+    Incoming, RetryError,
 };
 
 mod packet;

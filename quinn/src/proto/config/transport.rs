@@ -134,7 +134,7 @@ impl TransportConfig {
     /// Anybody can connect to a server and send data on many streams that nobody reads yet. This
     /// is how much of that it keeps. Not limited by default.
     ///
-    /// [`Connection::trust_peer()`]: crate::Connection::trust_peer
+    /// [`Connection::trust_peer()`]: crate::proto::Connection::trust_peer
     pub fn untrusted_receive_window(&mut self, value: VarInt) -> &mut Self {
         self.untrusted_receive_window = value;
         self
