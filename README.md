@@ -1,3 +1,9 @@
+> This is a fork of [quinn](https://github.com/quinn-rs/quinn) with the crate `ombrac-quic`, the QUIC
+> stack of [ombrac](https://github.com/ombrac/ombrac). It is changed for a tunnel that moves a lot of
+> data over few connections, so prefer quinn for anything else. How it differs, and how fixes of
+> upstream get here, is described in [MAINTAINING.md](MAINTAINING.md). What follows is the README of
+> quinn.
+
 <h1 align="center"><img width="500" src="https://raw.githubusercontent.com/quinn-rs/quinn/51a3cea225670757cb844a342428e4e1341d9f13/docs/thumbnail.svg" /></h1>
 
 [![Documentation](https://docs.rs/quinn/badge.svg)](https://docs.rs/quinn/)

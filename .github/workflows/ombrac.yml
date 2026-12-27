@@ -1,0 +1,62 @@
+name: CI
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [ "ombrac" ]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --locked
+      - run: cargo test --locked -- --ignored stress
+
+  lint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      # New versions come with new lints, so this one is updated by hand
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
+          components: clippy, rustfmt
+
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+
+      # Not used by ombrac, but the code of upstream should keep working
+      - name: Check the features of upstream
+        run: |
+          cargo check --locked --no-default-features --all-targets
+          cargo check --locked --all-targets --features rustls-ring,platform-verifier,qlog,log,rustls-log,lock_tracking,runtime-smol,runtime-async-std,futures-io
+
+      - name: Check documentation
+        run: cargo doc --locked --no-deps --features platform-verifier
+        env:
+          RUSTDOCFLAGS: -Dwarnings
+
+      - name: Dry-run publish
+        run: cargo publish --locked --dry-run -p ombrac-quic
