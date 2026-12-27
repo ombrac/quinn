@@ -6,7 +6,7 @@ use std::{
     net::{IpAddr, SocketAddr},
     pin::Pin,
     sync::{
-        Arc,
+        Arc, Weak,
         atomic::{AtomicUsize, Ordering},
     },
     task::{Context, Poll, Waker, ready},
@@ -98,8 +98,9 @@ impl Connecting {
     /// possibility is conveyed through the [`ZeroRttAccepted`] future--when the handshake
     /// completes, it resolves to true if the 0-RTT data was accepted and false if it was rejected.
     /// If it was rejected, the existence of streams opened and other application data sent prior
-    /// to the handshake completing will not be conveyed to the remote application, and local
-    /// operations on them will return `ZeroRttRejected` errors.
+    /// to the handshake completing will not be conveyed to the remote application. The connection
+    /// is closed then, so that nobody mistakes the next stream for one of them. See
+    /// [`Connection::zero_rtt_rejected()`].
     ///
     /// A server may reject 0-RTT data at its discretion, but accepting 0-RTT data requires the
     /// relevant resumption state to be stored in the server, which servers may limit or lose for
@@ -127,9 +128,10 @@ impl Connecting {
     pub fn into_0rtt(mut self) -> Result<(Connection, ZeroRttAccepted), Self> {
         // This lock borrows `self` and would normally be dropped at the end of this scope, so we'll
         // have to release it explicitly before returning `self` by value.
-        let conn = (self.conn.as_mut().unwrap()).state.lock("into_0rtt");
+        let mut conn = (self.conn.as_mut().unwrap()).state.lock("into_0rtt");
 
         let is_ok = conn.inner.has_0rtt() || conn.inner.side().is_server();
+        conn.needs_0rtt = is_ok;
         drop(conn);
 
         if is_ok {
@@ -138,6 +140,15 @@ impl Connecting {
         } else {
             Err(self)
         }
+    }
+
+    /// Whether 0-RTT data can be sent, or for incoming connections, received
+    ///
+    /// For incoming connections, this is known when [`handshake_data()`](Self::handshake_data)
+    /// is ready.
+    pub fn has_0rtt(&self) -> bool {
+        let conn = self.conn.as_ref().unwrap();
+        conn.state.lock("has_0rtt").inner.has_0rtt()
     }
 
     /// Parameters negotiated during the handshake
@@ -279,7 +290,7 @@ impl Future for ConnectionDriver {
         // might need to reset a timer. Hence, we must loop until neither happens.
         keep_going |= conn.drive_timer(cx);
         conn.forward_endpoint_events();
-        conn.forward_app_events(&self.conn.shared);
+        keep_going |= conn.forward_app_events(&self.conn.shared);
 
         if !conn.inner.is_drained() {
             if keep_going {
@@ -314,6 +325,19 @@ impl Future for ConnectionDriver {
 /// [`Connection::close()`]: Connection::close
 #[derive(Debug, Clone)]
 pub struct Connection(ConnectionRef);
+
+/// A reference to a [`Connection`] that does not keep it open
+#[derive(Debug, Clone)]
+pub struct WeakConnection(Weak<ConnectionInner>);
+
+impl WeakConnection {
+    /// Returns the connection, unless nothing is left of it
+    pub fn upgrade(&self) -> Option<Connection> {
+        let conn = self.0.upgrade()?;
+        conn.shared.ref_count.fetch_add(1, Ordering::Relaxed);
+        Some(Connection(ConnectionRef(conn)))
+    }
+}
 
 impl Connection {
     /// Initiate a new outgoing unidirectional stream.
@@ -646,6 +670,27 @@ impl Connection {
             .export_keying_material(output, label, context)
     }
 
+    /// A value that only the two ends of this connection can compute
+    ///
+    /// See [`proto::Connection::channel_binding()`](proto::Connection::channel_binding).
+    pub fn channel_binding(&self) -> Result<[u8; 32], proto::crypto::ExportKeyingMaterialError> {
+        let conn = self.0.state.lock("channel_binding");
+        conn.inner.channel_binding()
+    }
+
+    /// Whether this connection was closed because the peer did not accept 0-RTT data
+    ///
+    /// Nothing that was sent has reached the application of the peer then.
+    pub fn zero_rtt_rejected(&self) -> bool {
+        let conn = self.0.state.lock("zero_rtt_rejected");
+        conn.inner.rejected_0rtt()
+    }
+
+    /// Returns a reference to this connection that does not keep it open
+    pub fn downgrade(&self) -> WeakConnection {
+        WeakConnection(Arc::downgrade(&self.0.0))
+    }
+
     /// Modify the number of remotely initiated unidirectional streams that may be concurrently open
     ///
     /// No streams may be opened by the peer unless fewer than `count` are already open. Large
@@ -923,6 +968,7 @@ impl ConnectionRef {
                 on_handshake_data: Some(on_handshake_data),
                 on_connected: Some(on_connected),
                 connected: false,
+                needs_0rtt: false,
                 timer: None,
                 timer_deadline: None,
                 conn_events,
@@ -1005,6 +1051,8 @@ pub(crate) struct State {
     on_handshake_data: Option<oneshot::Sender<()>>,
     on_connected: Option<oneshot::Sender<bool>>,
     connected: bool,
+    /// Whether the application sends 0-RTT data, and can't go on if that is rejected
+    needs_0rtt: bool,
     timer: Option<Pin<Box<dyn AsyncTimer>>>,
     timer_deadline: Option<Instant>,
     conn_events: mpsc::UnboundedReceiver<ConnectionEvent>,
@@ -1131,7 +1179,9 @@ impl State {
         }
     }
 
-    fn forward_app_events(&mut self, shared: &Shared) {
+    /// Returns whether there is something new to transmit
+    fn forward_app_events(&mut self, shared: &Shared) -> bool {
+        let mut transmit = false;
         while let Some(event) = self.inner.poll() {
             use proto::Event::*;
             match event {
@@ -1146,12 +1196,9 @@ impl State {
                         // We don't care if the on-connected future was dropped
                         let _ = x.send(self.inner.accepted_0rtt());
                     }
-                    if self.inner.side().is_client() && !self.inner.accepted_0rtt() {
-                        // Wake up rejected 0-RTT streams so they can fail immediately with
-                        // `ZeroRttRejected` errors.
-                        wake_all(&mut self.blocked_writers);
-                        wake_all(&mut self.blocked_readers);
-                        wake_all_notify(&mut self.stopped);
+                    if self.needs_0rtt && self.inner.rejected_0rtt() {
+                        self.implicit_close(shared);
+                        transmit = true;
                     }
                 }
                 ConnectionLost { reason } => {
@@ -1182,6 +1229,7 @@ impl State {
                 }
             }
         }
+        transmit
     }
 
     fn drive_timer(&mut self, cx: &mut Context<'_>) -> bool {
