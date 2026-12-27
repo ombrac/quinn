@@ -1,13 +1,14 @@
 [workspace]
-members = ["quinn", "quinn-proto", "quinn-udp", "bench", "perf", "fuzz", "docs/book"]
-default-members = ["quinn", "quinn-proto", "quinn-udp", "bench", "perf"]
+members = ["quinn"]
+# Unchanged from upstream and not used here. They stay so that merges don't stumble over them
+exclude = ["quinn-udp", "bench", "perf", "fuzz", "docs/book"]
 resolver = "2"
 
 [workspace.package]
 rust-version = "1.85"
 edition = "2021"
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/quinn-rs/quinn"
+repository = "https://github.com/ombrac/quinn"
 keywords = ["quic"]
 categories = ["network-programming", "asynchronous"]
 
@@ -57,6 +58,10 @@ wasm-bindgen-test = { version = "0.3.45" }
 web-time = "1"
 windows-sys = { version = ">=0.52, <=0.61", features = ["Win32_Foundation", "Win32_System_IO", "Win32_Networking_WinSock"] }
 cfg_aliases = "0.2"
+
+[workspace.lints.cargo]
+# The members that need the others are excluded, see above
+unused_workspace_dependencies = "allow"
 
 [profile.bench]
 debug = true

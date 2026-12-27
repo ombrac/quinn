@@ -6,7 +6,7 @@ use std::{
 
 use bytes::{Buf, Bytes, BytesMut};
 
-use crate::range_set::RangeSet;
+use crate::proto::range_set::RangeSet;
 
 /// Helper to assemble unordered stream frames into an ordered stream
 #[derive(Debug, Default)]

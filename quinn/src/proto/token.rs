@@ -7,7 +7,7 @@ use std::{
 use bytes::{Buf, BufMut, Bytes};
 use rand::{Rng, RngExt};
 
-use crate::{
+use crate::proto::{
     Duration, RESET_TOKEN_SIZE, ServerConfig, SystemTime, UNIX_EPOCH,
     coding::{BufExt, BufMutExt},
     crypto::{HandshakeTokenKey, HmacKey},
@@ -41,7 +41,7 @@ pub trait TokenLog: Send + Sync {
     /// - `lifetime`: The expiration time of address validation tokens sent via NEW_TOKEN frames,
     ///   as configured by [`ServerValidationTokenConfig::lifetime`][1].
     ///
-    /// [1]: crate::ValidationTokenConfig::lifetime
+    /// [1]: crate::proto::ValidationTokenConfig::lifetime
     ///
     /// ## Security & Performance
     ///
@@ -379,7 +379,7 @@ impl ResetToken {
 
 impl PartialEq for ResetToken {
     fn eq(&self, other: &Self) -> bool {
-        crate::constant_time::eq(&self.0, &other.0)
+        crate::proto::constant_time::eq(&self.0, &other.0)
     }
 }
 
@@ -429,9 +429,9 @@ mod test {
 
     #[test]
     fn retry_token_sanity() {
-        use crate::MAX_CID_SIZE;
-        use crate::cid_generator::{ConnectionIdGenerator, RandomConnectionIdGenerator};
-        use crate::{Duration, UNIX_EPOCH};
+        use crate::proto::MAX_CID_SIZE;
+        use crate::proto::cid_generator::{ConnectionIdGenerator, RandomConnectionIdGenerator};
+        use crate::proto::{Duration, UNIX_EPOCH};
 
         use std::net::Ipv6Addr;
 
@@ -459,7 +459,7 @@ mod test {
 
     #[test]
     fn validation_token_sanity() {
-        use crate::{Duration, UNIX_EPOCH};
+        use crate::proto::{Duration, UNIX_EPOCH};
 
         use std::net::Ipv6Addr;
 

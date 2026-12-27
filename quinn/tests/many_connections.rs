@@ -7,6 +7,7 @@ use std::{
 };
 
 use crc::Crc;
+use ombrac_quic as quinn;
 use quinn::{ConnectionError, ReadError, StoppedError, TransportConfig, WriteError};
 use rand::{self, Rng};
 use rustls::pki_types::{CertificateDer, PrivatePkcs8KeyDer};

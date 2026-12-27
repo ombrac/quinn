@@ -12,7 +12,7 @@ use super::{
     PendingStreamsQueue, Recv, Retransmits, Send, SendState, ShouldTransmit, StreamEvent,
     StreamHalf, ThinRetransmits,
 };
-use crate::{
+use crate::proto::{
     Dir, MAX_STREAM_COUNT, Side, StreamId, TransportError, VarInt,
     coding::BufMutExt,
     connection::stats::FrameStats,
@@ -434,7 +434,7 @@ impl StreamsState {
         })
     }
 
-    pub(in crate::connection) fn write_control_frames(
+    pub(in crate::proto::connection) fn write_control_frames(
         &mut self,
         buf: &mut Vec<u8>,
         pending: &mut Retransmits,
@@ -1055,7 +1055,7 @@ pub(super) fn get_or_insert_recv(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{
+    use crate::proto::{
         ReadableError, RecvStream, SendStream, TransportErrorCode, WriteError,
         connection::State as ConnState, connection::Streams,
     };
@@ -1311,7 +1311,7 @@ mod tests {
         let mut chunks = recv.read(true).unwrap();
         assert_eq!(
             chunks.next(1024).unwrap_err(),
-            crate::ReadError::Reset(0u32.into())
+            crate::proto::ReadError::Reset(0u32.into())
         );
         let _ = chunks.finalize();
         assert_eq!(client.data_recvd, 4096);

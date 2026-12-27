@@ -1,6 +1,6 @@
 use std::ops::Range;
 
-use crate::{ConnectionId, ResetToken, frame::NewConnectionId};
+use crate::proto::{ConnectionId, ResetToken, frame::NewConnectionId};
 
 /// DataType stored in CidQueue buffer
 type CidData = (ConnectionId, Option<ResetToken>);
@@ -141,7 +141,7 @@ mod tests {
         NewConnectionId {
             sequence,
             id: ConnectionId::new(&[0xAB; 8]),
-            reset_token: ResetToken::from([0xCD; crate::RESET_TOKEN_SIZE]),
+            reset_token: ResetToken::from([0xCD; crate::proto::RESET_TOKEN_SIZE]),
             retire_prior_to,
         }
     }

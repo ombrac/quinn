@@ -1,8 +1,8 @@
-use crate::Duration;
-use crate::connection::spaces::PendingAcks;
-use crate::frame::AckFrequency;
-use crate::transport_parameters::TransportParameters;
-use crate::{AckFrequencyConfig, TIMER_GRANULARITY, TransportError, VarInt};
+use crate::proto::Duration;
+use crate::proto::connection::spaces::PendingAcks;
+use crate::proto::frame::AckFrequency;
+use crate::proto::transport_parameters::TransportParameters;
+use crate::proto::{AckFrequencyConfig, TIMER_GRANULARITY, TransportError, VarInt};
 
 /// State associated to ACK frequency
 pub(super) struct AckFrequencyState {
@@ -162,7 +162,7 @@ const MIN_AUTOMATIC_ACK_DELAY: Duration = Duration::from_millis(25);
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::Side;
+    use crate::proto::Side;
 
     #[test]
     fn peer_min_ack_delay_can_exceed_rtt() {

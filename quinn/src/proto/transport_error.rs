@@ -2,7 +2,7 @@ use std::fmt;
 
 use bytes::{Buf, BufMut};
 
-use crate::{
+use crate::proto::{
     coding::{self, BufExt, BufMutExt},
     frame,
 };

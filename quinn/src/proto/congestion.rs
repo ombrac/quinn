@@ -1,7 +1,7 @@
 //! Logic for controlling the rate at which data is sent
 
-use crate::Instant;
-use crate::connection::RttEstimator;
+use crate::proto::Instant;
+use crate::proto::connection::RttEstimator;
 use std::any::Any;
 use std::sync::Arc;
 

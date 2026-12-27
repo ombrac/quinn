@@ -19,6 +19,7 @@ use thiserror::Error;
 use tokio::sync::{Notify, futures::Notified, mpsc, oneshot};
 use tracing::{Instrument, Span, debug_span};
 
+use crate::proto;
 use crate::{
     ConnectionEvent, Duration, Instant, VarInt,
     mutex::Mutex,

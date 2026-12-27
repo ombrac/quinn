@@ -5,7 +5,7 @@ use std::io::Cursor;
 use bytes::BytesMut;
 
 use super::*;
-use crate::packet::{FixedLengthConnectionIdParser, Header, ProtectedHeader};
+use crate::proto::packet::{FixedLengthConnectionIdParser, Header, ProtectedHeader};
 
 #[test]
 fn oversized_cached_initial_token() {

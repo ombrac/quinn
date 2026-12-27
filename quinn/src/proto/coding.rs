@@ -5,7 +5,7 @@ use std::net::{Ipv4Addr, Ipv6Addr};
 use bytes::{Buf, BufMut};
 use thiserror::Error;
 
-use crate::VarInt;
+use crate::proto::VarInt;
 
 /// Error indicating that the provided buffer was too small
 #[derive(Error, Debug, Copy, Clone, Eq, PartialEq)]

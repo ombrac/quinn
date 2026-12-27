@@ -3,7 +3,7 @@ use std::{convert::TryInto, fmt};
 use bytes::{Buf, BufMut};
 use thiserror::Error;
 
-use crate::coding::{self, Codec, UnexpectedEnd};
+use crate::proto::coding::{self, Codec, UnexpectedEnd};
 
 #[cfg(feature = "arbitrary")]
 use arbitrary::Arbitrary;

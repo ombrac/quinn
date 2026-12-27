@@ -1,6 +1,6 @@
 //! Connection statistics
 
-use crate::{Dir, Duration, frame::Frame};
+use crate::proto::{Dir, Duration, frame::Frame};
 
 /// Statistics about UDP datagrams transmitted or received on a connection
 ///

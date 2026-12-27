@@ -9,6 +9,7 @@ use bytes::Bytes;
 use proto::{ClosedStream, ConnectionError, FinishError, StreamId, Written};
 use thiserror::Error;
 
+use crate::proto;
 use crate::{
     VarInt,
     connection::{ConnectionRef, State},

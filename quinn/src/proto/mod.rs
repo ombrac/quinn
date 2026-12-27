@@ -43,7 +43,7 @@ mod bloom_token_log;
 pub use bloom_token_log::BloomTokenLog;
 
 mod connection;
-pub use crate::connection::{
+pub use crate::proto::connection::{
     Chunk, Chunks, ClosedStream, Connection, ConnectionError, ConnectionStats, Datagrams, Event,
     FinishError, FrameStats, PathStats, ReadError, ReadableError, RecvStream, RttEstimator,
     SendDatagramError, SendStream, ShouldTransmit, StreamEvent, Streams, UdpStats, WriteError,
@@ -66,11 +66,11 @@ pub use config::{
 pub mod crypto;
 
 mod frame;
-use crate::frame::Frame;
-pub use crate::frame::{ApplicationClose, ConnectionClose, Datagram, FrameType};
+use crate::proto::frame::Frame;
+pub use crate::proto::frame::{ApplicationClose, ConnectionClose, Datagram, FrameType};
 
 mod endpoint;
-pub use crate::endpoint::{
+pub use crate::proto::endpoint::{
     AcceptError, ConnectError, ConnectionHandle, DatagramEvent, Endpoint, Incoming, RetryError,
 };
 
@@ -81,15 +81,15 @@ pub use packet::{
 };
 
 mod shared;
-pub use crate::shared::{ConnectionEvent, ConnectionId, EcnCodepoint, EndpointEvent};
+pub use crate::proto::shared::{ConnectionEvent, ConnectionId, EcnCodepoint, EndpointEvent};
 
 mod transport_error;
-pub use crate::transport_error::{Code as TransportErrorCode, Error as TransportError};
+pub use crate::proto::transport_error::{Code as TransportErrorCode, Error as TransportError};
 
 pub mod congestion;
 
 mod cid_generator;
-pub use crate::cid_generator::{
+pub use crate::proto::cid_generator::{
     ConnectionIdGenerator, HashedConnectionIdGenerator, InvalidCid, RandomConnectionIdGenerator,
 };
 
@@ -111,10 +111,10 @@ pub(crate) use web_time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 #[cfg(fuzzing)]
 pub mod fuzzing {
-    pub use crate::connection::{Retransmits, State as ConnectionState, StreamsState};
-    pub use crate::frame::ResetStream;
-    pub use crate::packet::PartialDecode;
-    pub use crate::transport_parameters::TransportParameters;
+    pub use crate::proto::connection::{Retransmits, State as ConnectionState, StreamsState};
+    pub use crate::proto::frame::ResetStream;
+    pub use crate::proto::packet::PartialDecode;
+    pub use crate::proto::transport_parameters::TransportParameters;
     pub use bytes::{BufMut, BytesMut};
 
     #[cfg(feature = "arbitrary")]
@@ -143,7 +143,7 @@ pub mod fuzzing {
     #[cfg(feature = "arbitrary")]
     impl<'arbitrary> Arbitrary<'arbitrary> for PacketParams {
         fn arbitrary(u: &mut Unstructured<'arbitrary>) -> Result<Self> {
-            let local_cid_len: usize = u.int_in_range(0..=crate::MAX_CID_SIZE)?;
+            let local_cid_len: usize = u.int_in_range(0..=crate::proto::MAX_CID_SIZE)?;
             let bytes: Vec<u8> = Vec::arbitrary(u)?;
             let mut buf = BytesMut::new();
             buf.put_slice(&bytes[..]);

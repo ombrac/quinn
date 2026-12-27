@@ -7,7 +7,7 @@ use std::{
 use bytes::{Buf, BufMut, Bytes};
 use tinyvec::TinyVec;
 
-use crate::{
+use crate::proto::{
     Dir, MAX_CID_SIZE, RESET_TOKEN_SIZE, ResetToken, StreamId, TransportError, TransportErrorCode,
     VarInt,
     coding::{self, BufExt, BufMutExt, UnexpectedEnd},
@@ -942,7 +942,7 @@ impl AckFrequency {
 #[cfg(test)]
 mod test {
     use super::*;
-    use crate::coding::Codec;
+    use crate::proto::coding::Codec;
     use assert_matches::assert_matches;
 
     fn frames(buf: Vec<u8>) -> Vec<Frame> {

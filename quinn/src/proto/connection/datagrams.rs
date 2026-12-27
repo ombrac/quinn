@@ -5,7 +5,7 @@ use thiserror::Error;
 use tracing::{debug, trace};
 
 use super::{Connection, Event};
-use crate::{
+use crate::proto::{
     TransportError,
     frame::{Datagram, FrameStruct},
 };

@@ -1,6 +1,6 @@
 //! Pacing of packet transmissions.
 
-use crate::{Duration, Instant};
+use crate::proto::{Duration, Instant};
 
 use tracing::warn;
 

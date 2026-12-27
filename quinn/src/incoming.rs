@@ -9,6 +9,7 @@ use std::{
 use proto::{ConnectionError, ConnectionId, ServerConfig};
 use thiserror::Error;
 
+use crate::proto;
 use crate::{
     connection::{Connecting, Connection},
     endpoint::EndpointRef,

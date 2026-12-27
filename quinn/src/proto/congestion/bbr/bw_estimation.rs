@@ -1,7 +1,7 @@
 use std::fmt::{Debug, Display, Formatter};
 
 use super::min_max::MinMax;
-use crate::{Duration, Instant};
+use crate::proto::{Duration, Instant};
 
 #[derive(Clone, Debug, Default)]
 pub(crate) struct BandwidthEstimation {

@@ -2,11 +2,16 @@
 //!
 //! [QUIC](https://en.wikipedia.org/wiki/QUIC) is a modern transport protocol addressing
 //! shortcomings of TCP, such as head-of-line blocking, poor security, slow handshakes, and
-//! inefficient congestion control. This crate provides a portable userspace implementation. It
-//! builds on top of quinn-proto, which implements protocol logic independent of any particular
-//! runtime.
+//! inefficient congestion control. This crate provides a portable userspace implementation. The
+//! [`proto`] module implements the protocol logic independent of any particular runtime.
 //!
 //! The entry point of this crate is the [`Endpoint`].
+//!
+//! # Origin
+//!
+//! This crate is a fork of [quinn](https://github.com/quinn-rs/quinn) and quinn-proto 0.11. It is
+//! changed for a tunnel that moves a lot of data over few connections, so prefer quinn for
+//! anything else.
 //!
 //! # About QUIC
 //!
@@ -47,6 +52,7 @@ mod connection;
 mod endpoint;
 mod incoming;
 mod mutex;
+pub mod proto;
 mod recv_stream;
 mod runtime;
 mod send_stream;

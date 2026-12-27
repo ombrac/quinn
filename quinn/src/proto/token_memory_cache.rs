@@ -9,7 +9,7 @@ use bytes::Bytes;
 use lru_slab::LruSlab;
 use tracing::trace;
 
-use crate::token::TokenStore;
+use crate::proto::token::TokenStore;
 
 /// `TokenStore` implementation that stores up to `N` tokens per server name for up to a
 /// limited number of server names, in-memory

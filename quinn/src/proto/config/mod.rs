@@ -12,12 +12,12 @@ use rustls::pki_types::{CertificateDer, PrivateKeyDer};
 use thiserror::Error;
 
 #[cfg(feature = "bloom")]
-use crate::BloomTokenLog;
+use crate::proto::BloomTokenLog;
 #[cfg(not(feature = "bloom"))]
-use crate::NoneTokenLog;
+use crate::proto::NoneTokenLog;
 #[cfg(any(feature = "rustls-aws-lc-rs", feature = "rustls-ring"))]
-use crate::crypto::rustls::{QuicServerConfig, configured_provider};
-use crate::{
+use crate::proto::crypto::rustls::{QuicServerConfig, configured_provider};
+use crate::proto::{
     DEFAULT_SUPPORTED_VERSIONS, Duration, MAX_CID_SIZE, RandomConnectionIdGenerator, SystemTime,
     TokenLog, TokenMemoryCache, TokenStore, VarInt, VarIntBoundsExceeded,
     cid_generator::{ConnectionIdGenerator, HashedConnectionIdGenerator},
@@ -310,9 +310,9 @@ impl ServerConfig {
         self
     }
 
-    /// Maximum number of [`Incoming`][crate::Incoming] to allow to exist at a time
+    /// Maximum number of [`Incoming`][crate::proto::Incoming] to allow to exist at a time
     ///
-    /// An [`Incoming`][crate::Incoming] comes into existence when an incoming connection attempt
+    /// An [`Incoming`][crate::proto::Incoming] comes into existence when an incoming connection attempt
     /// is received and stops existing when the application either accepts it or otherwise disposes
     /// of it. While this limit is reached, new incoming connection attempts are immediately
     /// refused. Larger values have greater worst-case memory consumption, but accommodate greater
@@ -326,9 +326,9 @@ impl ServerConfig {
         self
     }
 
-    /// Maximum number of received bytes to buffer for each [`Incoming`][crate::Incoming]
+    /// Maximum number of received bytes to buffer for each [`Incoming`][crate::proto::Incoming]
     ///
-    /// An [`Incoming`][crate::Incoming] comes into existence when an incoming connection attempt
+    /// An [`Incoming`][crate::proto::Incoming] comes into existence when an incoming connection attempt
     /// is received and stops existing when the application either accepts it or otherwise disposes
     /// of it. This limit governs only packets received within that period, and does not include
     /// the first packet. Packets received in excess of this limit are dropped, which may cause
@@ -336,16 +336,16 @@ impl ServerConfig {
     ///
     /// The default value is set to 10 MiB--an amount such that in most situations a client would
     /// not transmit that much 0-RTT data faster than the server handles the corresponding
-    /// [`Incoming`][crate::Incoming].
+    /// [`Incoming`][crate::proto::Incoming].
     pub fn incoming_buffer_size(&mut self, incoming_buffer_size: u64) -> &mut Self {
         self.incoming_buffer_size = incoming_buffer_size;
         self
     }
 
-    /// Maximum number of received bytes to buffer for all [`Incoming`][crate::Incoming]
+    /// Maximum number of received bytes to buffer for all [`Incoming`][crate::proto::Incoming]
     /// collectively
     ///
-    /// An [`Incoming`][crate::Incoming] comes into existence when an incoming connection attempt
+    /// An [`Incoming`][crate::proto::Incoming] comes into existence when an incoming connection attempt
     /// is received and stops existing when the application either accepts it or otherwise disposes
     /// of it. This limit governs only packets received within that period, and does not include
     /// the first packet. Packets received in excess of this limit are dropped, which may cause
@@ -499,9 +499,9 @@ impl ValidationTokenConfig {
     /// Set a custom [`TokenLog`]
     ///
     /// If the `bloom` feature is enabled (which it is by default), defaults to a default
-    /// [`BloomTokenLog`][crate::BloomTokenLog], which is suitable for most internet applications.
+    /// [`BloomTokenLog`][crate::proto::BloomTokenLog], which is suitable for most internet applications.
     ///
-    /// If the `bloom` feature is disabled, defaults to [`NoneTokenLog`][crate::NoneTokenLog],
+    /// If the `bloom` feature is disabled, defaults to [`NoneTokenLog`][crate::proto::NoneTokenLog],
     /// which makes the server ignore all address validation tokens (that is, tokens originating
     /// from NEW_TOKEN frames--retry tokens are not affected).
     pub fn log(&mut self, log: Arc<dyn TokenLog>) -> &mut Self {

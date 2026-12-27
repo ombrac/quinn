@@ -1,123 +1,122 @@
 [package]
-name = "quinn"
-version = "0.11.12"
+name = "ombrac-quic"
+version = "0.10.0"
 license.workspace = true
+authors = ["The quinn Contributors", "Contributors"]
 repository.workspace = true
-description = "Versatile QUIC transport protocol implementation"
-readme = "../README.md"
+description = "QUIC for the ombrac tunnel, derived from quinn and quinn-proto"
 keywords.workspace = true
 categories.workspace = true
 workspace = ".."
 edition.workspace = true
 rust-version.workspace = true
+# The examples and benchmarks of upstream are neither built nor published
+autoexamples = false
+autobenches = false
+exclude = ["/examples", "/benches"]
 
 
 [features]
-# NOTE: Please keep this in sync with the feature list in `.github/workflows/codecov.yml`, see
-# comment in that file for more information.
-default = ["log", "platform-verifier", "runtime-tokio", "rustls-ring", "bloom"]
+# What ombrac uses. The other features are those of upstream
+default = ["bloom", "runtime-tokio", "rustls-aws-lc-rs"]
 # Enables `Endpoint::client` and `Endpoint::server` conveniences
-aws-lc-rs = ["proto/aws-lc-rs"]
-aws-lc-rs-fips = ["proto/aws-lc-rs-fips"]
+aws-lc-rs = ["dep:aws-lc-rs", "aws-lc-rs?/aws-lc-sys", "aws-lc-rs?/prebuilt-nasm"]
+aws-lc-rs-fips = ["aws-lc-rs", "aws-lc-rs?/fips"]
 # Enables BloomTokenLog, and uses it by default
-bloom = ["proto/bloom"]
+bloom = ["dep:fastbloom"]
 # Records how long locks are held, and warns if they are held >= 1ms
 lock_tracking = []
 # Provides `ClientConfig::with_platform_verifier()` convenience method
-platform-verifier = ["proto/platform-verifier"]
+platform-verifier = ["dep:rustls-platform-verifier"]
 # For backwards compatibility, `rustls` forwards to `rustls-ring`
 rustls = ["rustls-ring"]
 # Enable rustls with the `aws-lc-rs` crypto provider
-rustls-aws-lc-rs = ["dep:rustls", "aws-lc-rs", "proto/rustls-aws-lc-rs", "proto/aws-lc-rs"]
-rustls-aws-lc-rs-fips = ["dep:rustls", "aws-lc-rs-fips", "proto/rustls-aws-lc-rs-fips", "proto/aws-lc-rs-fips"]
+rustls-aws-lc-rs = ["dep:rustls", "rustls?/aws-lc-rs", "aws-lc-rs"]
+rustls-aws-lc-rs-fips = ["rustls-aws-lc-rs", "aws-lc-rs-fips"]
 # Enable rustls with the `ring` crypto provider
-rustls-ring = ["dep:rustls", "ring", "proto/rustls-ring", "proto/ring"]
+rustls-ring = ["dep:rustls", "rustls?/ring", "ring"]
 # Enable the `ring` crypto provider.
 # Outside wasm*-unknown-unknown targets, this enables `Endpoint::client` and `Endpoint::server` conveniences.
-ring = ["proto/ring"]
+ring = ["dep:ring"]
 runtime-tokio = ["tokio/time", "tokio/rt", "tokio/net"]
 runtime-async-std = ["async-io", "async-std"]
 runtime-smol = ["async-io", "smol"]
 
 # Configure `tracing` to log events via `log` if no `tracing` subscriber exists.
-log = ["tracing/log", "proto/log", "udp/log"]
+log = ["tracing/log", "udp/log"]
 # Enable rustls logging
 rustls-log = ["rustls?/logging"]
 # Enable qlog support
-qlog = ["proto/qlog"]
+qlog = ["dep:qlog"]
 
 # Internal (PRIVATE!) features used to aid testing.
 # Don't rely on these whatsoever. They may disappear at any time.
 
-__rustls-post-quantum-test =  ["rustls/prefer-post-quantum", "rustls-aws-lc-rs", "proto/__rustls-post-quantum-test"]
+__rustls-post-quantum-test = ["rustls/prefer-post-quantum", "rustls-aws-lc-rs"]
 
 [dependencies]
+arbitrary = { workspace = true, optional = true }
 async-io = { workspace = true, optional = true }
 async-std = { workspace = true, optional = true }
+aws-lc-rs = { workspace = true, optional = true }
 bytes = { workspace = true }
+fastbloom = { workspace = true, optional = true }
 # Enables futures::io::{AsyncRead, AsyncWrite} support for streams
 futures-io = { workspace = true, optional = true }
-rustc-hash = { workspace = true }
+lru-slab = { workspace = true }
 pin-project-lite = { workspace = true }
-proto = { package = "quinn-proto", path = "../quinn-proto", version = "0.11.18", default-features = false }
+qlog = { workspace = true, optional = true }
+rand = { workspace = true }
+rand_pcg = "0.10"
+ring = { workspace = true, optional = true }
+rustc-hash = { workspace = true }
 rustls = { workspace = true, optional = true }
+rustls-platform-verifier = { workspace = true, optional = true }
+slab = { workspace = true }
 smol = { workspace = true, optional = true }
 thiserror = { workspace = true }
-tracing =  { workspace = true }
+tinyvec = { workspace = true, features = ["alloc"] }
 tokio = { workspace = true }
-udp = { package = "quinn-udp", path = "../quinn-udp", version = "0.5", default-features = false, features = ["tracing"] }
+tracing = { workspace = true }
+# The released crate, not the copy in this repository, which can't be published along
+udp = { package = "quinn-udp", version = "0.5", default-features = false, features = ["tracing"] }
 
 [target.'cfg(not(all(target_family = "wasm", target_os = "unknown")))'.dependencies]
 socket2 = { workspace = true }
 
+# wasm-bindgen is assumed for a wasm*-*-unknown target
 [target.'cfg(all(target_family = "wasm", target_os = "unknown"))'.dependencies]
+ring = { workspace = true, features = ["wasm32_unknown_unknown_js"] }
+getrandom = { workspace = true, features = ["wasm_js"] }
+rustls-pki-types = { workspace = true, features = ["web"] } # only added as dependency to enforce the `web` feature for this target
 web-time = { workspace = true }
 
 [dev-dependencies]
 anyhow = { workspace = true }
+assert_matches = { workspace = true }
 crc = { workspace = true }
-bencher = { workspace = true }
-directories-next = { workspace = true }
+hex-literal = { workspace = true }
+lazy_static = { workspace = true }
 rand = { workspace = true }
 rcgen = { workspace = true }
-clap = { workspace = true }
 tokio = { workspace = true, features = ["rt", "rt-multi-thread", "time", "macros"] }
-tracing-subscriber = { workspace = true }
 tracing-futures = { workspace = true }
-url = { workspace = true }
+tracing-subscriber = { workspace = true }
+
+[target.'cfg(all(target_family = "wasm", target_os = "unknown"))'.dev-dependencies]
+wasm-bindgen-test = { workspace = true }
 
 [build-dependencies]
 cfg_aliases = { workspace = true }
-
-[[example]]
-name = "server"
-required-features = ["rustls-ring"]
-
-[[example]]
-name = "client"
-required-features = ["rustls-ring"]
-
-[[example]]
-name = "insecure_connection"
-required-features = ["rustls-ring"]
-
-[[example]]
-name = "single_socket"
-required-features = ["rustls-ring"]
-
-[[example]]
-name = "connection"
-required-features = ["rustls-ring"]
 
 [[test]]
 name = "post_quantum"
 required-features = ["__rustls-post-quantum-test"]
 
-[[bench]]
-name = "bench"
-harness = false
-required-features = ["rustls-ring"]
+[lints.rust]
+# https://rust-fuzz.github.io/book/cargo-fuzz/guide.html#cfgfuzzing
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(fuzzing)'] }
 
 [package.metadata.docs.rs]
 # all non-default features except fips (cannot build on docs.rs environment)
-features = ["lock_tracking", "rustls-aws-lc-rs", "rustls-ring", "runtime-tokio", "runtime-async-std", "runtime-smol", "log", "rustls-log"]
+features = ["lock_tracking", "platform-verifier", "rustls-aws-lc-rs", "rustls-ring", "runtime-tokio", "runtime-async-std", "runtime-smol", "log", "rustls-log"]

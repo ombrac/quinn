@@ -3,7 +3,7 @@ use rand::RngExt;
 use tracing::{debug, trace, trace_span};
 
 use super::{Connection, SentFrames, spaces::SentPacket};
-use crate::{
+use crate::proto::{
     ConnectionId, Instant, TransportError, TransportErrorCode,
     connection::ConnectionSide,
     frame::{self, Close, FrameStruct},

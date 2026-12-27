@@ -6,9 +6,9 @@ use tracing::debug;
 
 use super::state::get_or_insert_recv;
 use super::{ClosedStream, Retransmits, ShouldTransmit, StreamId, StreamsState};
-use crate::connection::assembler::{Assembler, Chunk, IllegalOrderedRead};
-use crate::connection::streams::state::StreamRecv;
-use crate::{TransportError, VarInt, frame};
+use crate::proto::connection::assembler::{Assembler, Chunk, IllegalOrderedRead};
+use crate::proto::connection::streams::state::StreamRecv;
+use crate::proto::{TransportError, VarInt, frame};
 
 #[derive(Debug, Default)]
 pub(super) struct Recv {
@@ -233,7 +233,7 @@ impl Recv {
     }
 }
 
-/// Chunks returned from [`RecvStream::read()`][crate::RecvStream::read].
+/// Chunks returned from [`RecvStream::read()`][crate::proto::RecvStream::read].
 ///
 /// ### Note: Finalization Needed
 /// Bytes read from the stream are not released from the congestion window until
@@ -342,7 +342,7 @@ impl<'a> Chunks<'a> {
     ///
     /// If [`ShouldTransmit::should_transmit()`] returns `true`,
     /// a packet needs to be sent to the peer informing them that the stream is unblocked.
-    /// This means that you should call [`Connection::poll_transmit()`][crate::Connection::poll_transmit]
+    /// This means that you should call [`Connection::poll_transmit()`][crate::proto::Connection::poll_transmit]
     /// and send the returned packet as soon as is reasonable, to unblock the remote peer.
     pub fn finalize(mut self) -> ShouldTransmit {
         self.finalize_inner()
@@ -446,7 +446,7 @@ impl Default for RecvState {
 mod tests {
     use bytes::Bytes;
 
-    use crate::{Dir, Side};
+    use crate::proto::{Dir, Side};
 
     use super::*;
 

@@ -3,7 +3,7 @@ use aws_lc_rs::{aead, error, hkdf, hmac};
 #[cfg(feature = "ring")]
 use ring::{aead, error, hkdf, hmac};
 
-use crate::crypto::{self, CryptoError};
+use crate::proto::crypto::{self, CryptoError};
 
 impl crypto::HmacKey for hmac::Key {
     fn sign(&self, data: &[u8], out: &mut [u8]) {

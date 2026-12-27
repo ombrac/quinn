@@ -22,7 +22,7 @@ use tracing::{info_span, trace};
 
 use super::crypto::rustls::{QuicClientConfig, QuicServerConfig, configured_provider};
 use super::*;
-use crate::{Duration, Instant};
+use crate::proto::{Duration, Instant};
 
 pub(super) const DEFAULT_MTU: usize = 1452;
 

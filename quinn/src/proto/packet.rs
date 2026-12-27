@@ -3,7 +3,7 @@ use std::{cmp::Ordering, io, ops::Range, str};
 use bytes::{Buf, BufMut, Bytes, BytesMut};
 use thiserror::Error;
 
-use crate::{
+use crate::proto::{
     ConnectionId,
     coding::{self, BufExt, BufMutExt},
     crypto,
@@ -938,8 +938,8 @@ mod tests {
     #[cfg(any(feature = "rustls-aws-lc-rs", feature = "rustls-ring"))]
     #[test]
     fn header_encoding() {
-        use crate::Side;
-        use crate::crypto::rustls::{initial_keys, initial_suite_from_provider};
+        use crate::proto::Side;
+        use crate::proto::crypto::rustls::{initial_keys, initial_suite_from_provider};
         #[cfg(all(feature = "rustls-aws-lc-rs", not(feature = "rustls-ring")))]
         use rustls::crypto::aws_lc_rs::default_provider;
         #[cfg(feature = "rustls-ring")]
@@ -957,7 +957,7 @@ mod tests {
             src_cid: ConnectionId::new(&[]),
             dst_cid: dcid,
             token: Bytes::new(),
-            version: crate::DEFAULT_SUPPORTED_VERSIONS[0],
+            version: crate::proto::DEFAULT_SUPPORTED_VERSIONS[0],
         });
         let encode = header.encode(&mut buf);
         let header_len = buf.len();
@@ -981,7 +981,7 @@ mod tests {
         );
 
         let server = initial_keys(Version::V1, dcid, Side::Server, &suite);
-        let supported_versions = crate::DEFAULT_SUPPORTED_VERSIONS.to_vec();
+        let supported_versions = crate::proto::DEFAULT_SUPPORTED_VERSIONS.to_vec();
         let decode = PartialDecode::new(
             buf.as_slice().into(),
             &FixedLengthConnectionIdParser::new(0),

@@ -1,7 +1,7 @@
 use bytes::Bytes;
 use thiserror::Error;
 
-use crate::{VarInt, connection::send_buffer::SendBuffer, frame};
+use crate::proto::{VarInt, connection::send_buffer::SendBuffer, frame};
 
 #[derive(Debug)]
 pub(super) struct Send {
@@ -269,7 +269,7 @@ pub enum WriteError {
     /// If the peer issues additional flow control credit, a [`StreamEvent::Writable`] event will
     /// be generated, indicating that retrying the write might succeed.
     ///
-    /// [`StreamEvent::Writable`]: crate::StreamEvent::Writable
+    /// [`StreamEvent::Writable`]: crate::proto::StreamEvent::Writable
     #[error("unable to accept further writes")]
     Blocked,
     /// The peer is no longer accepting data on this stream, and it has been implicitly reset. The
@@ -277,7 +277,7 @@ pub enum WriteError {
     ///
     /// Carries an application-defined error code.
     ///
-    /// [`StreamEvent::Finished`]: crate::StreamEvent::Finished
+    /// [`StreamEvent::Finished`]: crate::proto::StreamEvent::Finished
     #[error("stopped by peer: code {0}")]
     Stopped(VarInt),
     /// The stream has not been opened or has already been finished or reset
@@ -303,7 +303,7 @@ pub enum FinishError {
     ///
     /// Carries an application-defined error code.
     ///
-    /// [`StreamEvent::Finished`]: crate::StreamEvent::Finished
+    /// [`StreamEvent::Finished`]: crate::proto::StreamEvent::Finished
     #[error("stopped by peer: code {0}")]
     Stopped(VarInt),
     /// The stream has not been opened or was already finished or reset

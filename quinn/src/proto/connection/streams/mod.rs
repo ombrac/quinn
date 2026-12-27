@@ -8,7 +8,7 @@ use thiserror::Error;
 use tracing::trace;
 
 use super::spaces::{Retransmits, ThinRetransmits};
-use crate::{
+use crate::proto::{
     Dir, StreamId, VarInt,
     connection::streams::state::{get_or_insert_recv, get_or_insert_send},
     frame,
@@ -304,7 +304,7 @@ impl<'a> SendStream<'a> {
     ///
     /// If this fails, no [`StreamEvent::Finished`] will be generated.
     ///
-    /// [`StreamEvent::Finished`]: crate::StreamEvent::Finished
+    /// [`StreamEvent::Finished`]: crate::proto::StreamEvent::Finished
     pub fn finish(&mut self) -> Result<(), FinishError> {
         let max_send_data = self.state.max_send_data(self.id);
         let stream = self

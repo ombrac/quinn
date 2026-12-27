@@ -2,9 +2,9 @@ use std::hash::Hasher;
 
 use rand::{Rng, RngExt};
 
-use crate::Duration;
-use crate::MAX_CID_SIZE;
-use crate::shared::ConnectionId;
+use crate::proto::Duration;
+use crate::proto::MAX_CID_SIZE;
+use crate::proto::shared::ConnectionId;
 
 /// Generates connection IDs for incoming connections
 pub trait ConnectionIdGenerator: Send + Sync {

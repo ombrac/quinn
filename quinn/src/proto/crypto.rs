@@ -12,7 +12,7 @@ use std::{any::Any, str, sync::Arc};
 
 use bytes::BytesMut;
 
-use crate::{
+use crate::proto::{
     ConnectError, Side, TransportError, shared::ConnectionId,
     transport_parameters::TransportParameters,
 };

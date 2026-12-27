@@ -18,7 +18,7 @@ use qlog::{
 #[cfg(feature = "qlog")]
 use tracing::warn;
 
-use crate::{
+use crate::proto::{
     ConnectionId, Instant,
     connection::{PathData, SentPacket},
     packet::SpaceId,

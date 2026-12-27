@@ -17,7 +17,7 @@ use rustls::{
 #[cfg(feature = "platform-verifier")]
 use rustls_platform_verifier::BuilderVerifierExt;
 
-use crate::{
+use crate::proto::{
     ConnectError, ConnectionId, Side, TransportError, TransportErrorCode,
     crypto::{
         self, CryptoError, ExportKeyingMaterialError, HeaderKey, KeyPair, Keys, UnsupportedVersion,
@@ -286,8 +286,8 @@ pub struct HandshakeData {
 /// `into_0rtt` to proceed if it recognizes the server name, and defaults to an in-memory cache of
 /// 256 server names.
 ///
-/// [root_certs]: crate::config::ClientConfig::with_root_certificates()
-/// [platform]: crate::config::ClientConfig::with_platform_verifier()
+/// [root_certs]: crate::proto::config::ClientConfig::with_root_certificates()
+/// [platform]: crate::proto::config::ClientConfig::with_platform_verifier()
 pub struct QuicClientConfig {
     pub(crate) inner: Arc<rustls::ClientConfig>,
     initial: Suite,
@@ -436,7 +436,7 @@ impl std::error::Error for NoInitialCipherSuite {}
 ///   incoming 0-RTT data. QUIC prohibits `max_early_data_size` values other than 0 or `u32::MAX`.
 /// - The `rustls::ServerConfig` must have TLS 1.3 support enabled for conversion to succeed.
 ///
-/// [single]: crate::config::ServerConfig::with_single_cert()
+/// [single]: crate::proto::config::ServerConfig::with_single_cert()
 pub struct QuicServerConfig {
     inner: Arc<rustls::ServerConfig>,
     initial: Suite,

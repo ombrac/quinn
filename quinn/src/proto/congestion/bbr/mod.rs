@@ -5,11 +5,11 @@ use std::sync::Arc;
 use rand::{RngExt, SeedableRng};
 use rand_pcg::Pcg32;
 
-use crate::congestion::ControllerMetrics;
-use crate::congestion::bbr::bw_estimation::BandwidthEstimation;
-use crate::congestion::bbr::min_max::MinMax;
-use crate::connection::RttEstimator;
-use crate::{Duration, Instant};
+use crate::proto::congestion::ControllerMetrics;
+use crate::proto::congestion::bbr::bw_estimation::BandwidthEstimation;
+use crate::proto::congestion::bbr::min_max::MinMax;
+use crate::proto::connection::RttEstimator;
+use crate::proto::{Duration, Instant};
 
 use super::{BASE_DATAGRAM_SIZE, Controller, ControllerFactory};
 

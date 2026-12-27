@@ -12,6 +12,7 @@ use rustls::{
 };
 use tracing::info;
 
+use ombrac_quic as quinn;
 use quinn::{
     Endpoint,
     crypto::rustls::{HandshakeData, QuicClientConfig, QuicServerConfig},

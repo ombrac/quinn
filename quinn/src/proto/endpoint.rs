@@ -17,7 +17,7 @@ use slab::Slab;
 use thiserror::Error;
 use tracing::{debug, error, trace, warn};
 
-use crate::{
+use crate::proto::{
     Duration, INITIAL_MTU, Instant, MAX_CID_SIZE, MIN_INITIAL_SIZE, RESET_TOKEN_SIZE, ResetToken,
     Side, Transmit, TransportConfig, TransportError,
     cid_generator::ConnectionIdGenerator,

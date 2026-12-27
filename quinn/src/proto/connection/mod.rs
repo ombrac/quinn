@@ -14,7 +14,7 @@ use rand::{RngExt, SeedableRng, rngs::StdRng};
 use thiserror::Error;
 use tracing::{debug, error, trace, trace_span, warn};
 
-use crate::{
+use crate::proto::{
     Dir, Duration, EndpointConfig, Frame, Instant, MAX_CID_SIZE, MAX_STREAM_COUNT,
     MIN_INITIAL_SIZE, Side, StreamId, TIMER_GRANULARITY, TokenStore, Transmit, TransportError,
     TransportErrorCode, VarInt,
@@ -88,7 +88,7 @@ pub use streams::{
 };
 
 mod timer;
-use crate::congestion::Controller;
+use crate::proto::congestion::Controller;
 use timer::{Timer, TimerTable};
 
 /// Protocol state and logic for a single QUIC connection
@@ -1262,7 +1262,7 @@ impl Connection {
     /// If [`Streams::send_streams`] returns 0, all outstanding stream data has been
     /// delivered. There may still be data from the peer that has not been received.
     ///
-    /// [`StreamEvent::Finished`]: crate::StreamEvent::Finished
+    /// [`StreamEvent::Finished`]: crate::proto::StreamEvent::Finished
     pub fn close(&mut self, now: Instant, error_code: VarInt, reason: Bytes) {
         self.close_inner(
             now,
@@ -1393,7 +1393,7 @@ impl Connection {
     /// the endpoint is bound to a wildcard address like `0.0.0.0` or `::`.
     ///
     /// This will return `None` for clients, or when no `local_ip` was passed to
-    /// [`Endpoint::handle()`](crate::Endpoint::handle) for the datagrams establishing this
+    /// [`Endpoint::handle()`](crate::proto::Endpoint::handle) for the datagrams establishing this
     /// connection.
     pub fn local_ip(&self) -> Option<IpAddr> {
         self.local_ip
@@ -2926,7 +2926,7 @@ impl Connection {
                         ));
                     }
 
-                    use crate::cid_queue::InsertError;
+                    use crate::proto::cid_queue::InsertError;
                     match self.rem_cids.insert(frame) {
                         Ok(None) => {}
                         Ok(Some((retired, reset_token))) => {
@@ -4120,7 +4120,7 @@ mod tests {
         let cert = rcgen::generate_simple_self_signed(vec!["localhost".into()]).unwrap();
         let mut roots = rustls::RootCertStore::empty();
         roots.add(cert.cert.der().clone()).unwrap();
-        let config = crate::ClientConfig::with_root_certificates(Arc::new(roots)).unwrap();
+        let config = crate::proto::ClientConfig::with_root_certificates(Arc::new(roots)).unwrap();
         // With 40 bytes of header overhead, a 16-byte tag, and a 35-byte ACK,
         // a 1084-byte token leaves exactly ConnectionClose::SIZE_BOUND bytes.
         for (token_len, ack_fits) in [
@@ -4135,7 +4135,7 @@ mod tests {
                 .token_store
                 .insert("localhost", vec![0; token_len].into());
             let mut endpoint =
-                crate::Endpoint::new(Arc::new(EndpointConfig::default()), None, true, None);
+                crate::proto::Endpoint::new(Arc::new(EndpointConfig::default()), None, true, None);
             let now = Instant::now();
             let (_, mut conn) = endpoint
                 .connect(
@@ -4165,7 +4165,7 @@ mod tests {
             let (packet, rest) = PartialDecode::new(
                 buf.as_slice().into(),
                 &FixedLengthConnectionIdParser::new(0),
-                crate::DEFAULT_SUPPORTED_VERSIONS,
+                crate::proto::DEFAULT_SUPPORTED_VERSIONS,
                 false,
             )
             .unwrap();

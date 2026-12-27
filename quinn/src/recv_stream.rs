@@ -10,6 +10,7 @@ use proto::{Chunk, Chunks, ClosedStream, ConnectionError, ReadableError, StreamI
 use thiserror::Error;
 use tokio::io::ReadBuf;
 
+use crate::proto;
 use crate::{VarInt, connection::ConnectionRef};
 
 /// A stream that can only be used to receive data

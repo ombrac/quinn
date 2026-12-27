@@ -10,7 +10,7 @@ use fastbloom::BloomFilter;
 use rustc_hash::FxBuildHasher;
 use tracing::{trace, warn};
 
-use crate::{Duration, SystemTime, TokenLog, TokenReuseError, UNIX_EPOCH};
+use crate::proto::{Duration, SystemTime, TokenLog, TokenReuseError, UNIX_EPOCH};
 
 /// Bloom filter-based [`TokenLog`]
 ///
