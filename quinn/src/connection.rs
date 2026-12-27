@@ -709,6 +709,13 @@ impl Connection {
         conn.wake();
     }
 
+    /// See [`proto::TransportConfig::untrusted_receive_window()`]
+    pub fn trust_peer(&self) {
+        let mut conn = self.0.state.lock("trust_peer");
+        conn.inner.trust_peer();
+        conn.wake();
+    }
+
     /// See [`proto::TransportConfig::receive_window()`]
     pub fn set_receive_window(&self, receive_window: VarInt) {
         let mut conn = self.0.state.lock("set_receive_window");
