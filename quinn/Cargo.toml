@@ -67,7 +67,6 @@ lru-slab = { workspace = true }
 pin-project-lite = { workspace = true }
 qlog = { workspace = true, optional = true }
 rand = { workspace = true }
-rand_pcg = "0.10"
 ring = { workspace = true, optional = true }
 rustc-hash = { workspace = true }
 rustls = { workspace = true, optional = true }
@@ -98,6 +97,7 @@ crc = { workspace = true }
 hex-literal = { workspace = true }
 lazy_static = { workspace = true }
 rand = { workspace = true }
+rand_pcg = "0.10"
 rcgen = { workspace = true }
 tokio = { workspace = true, features = ["rt", "rt-multi-thread", "time", "macros"] }
 tracing-futures = { workspace = true }
