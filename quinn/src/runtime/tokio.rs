@@ -9,6 +9,7 @@ use std::{
 
 use tokio::{
     io::Interest,
+    runtime::Handle,
     time::{Sleep, sleep_until},
 };
 
@@ -45,6 +46,40 @@ impl AsyncTimer for Sleep {
     }
     fn poll(self: Pin<&mut Self>, cx: &mut Context) -> Poll<()> {
         Future::poll(self, cx)
+    }
+}
+
+/// A Quinn runtime for one particular Tokio runtime
+///
+/// Tasks and sockets belong to the runtime that this was created on, also when they are created
+/// from another one later.
+#[derive(Debug)]
+pub struct TokioHandle(Handle);
+
+impl TokioHandle {
+    /// The runtime that this is called from, if any
+    pub fn current() -> Option<Self> {
+        Handle::try_current().ok().map(Self)
+    }
+}
+
+impl Runtime for TokioHandle {
+    fn new_timer(&self, t: Instant) -> Pin<Box<dyn AsyncTimer>> {
+        let _guard = self.0.enter();
+        TokioRuntime.new_timer(t)
+    }
+
+    fn spawn(&self, future: Pin<Box<dyn Future<Output = ()> + Send>>) {
+        self.0.spawn(future);
+    }
+
+    fn wrap_udp_socket(&self, sock: std::net::UdpSocket) -> io::Result<Arc<dyn AsyncUdpSocket>> {
+        let _guard = self.0.enter();
+        TokioRuntime.wrap_udp_socket(sock)
+    }
+
+    fn now(&self) -> Instant {
+        TokioRuntime.now()
     }
 }
 
